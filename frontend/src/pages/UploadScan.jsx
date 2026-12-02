@@ -176,6 +176,26 @@ export default function UploadScan() {
       setStage("processing");
 
       console.log("Sending request to:", `${API_URL}/api/upload`);
+            const token = localStorage.getItem("token");
+      const username = localStorage.getItem("username") || "";
+
+      const response = await axios.post(
+        `${API_URL}/api/upload${username ? `?username=${username}` : ""}`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+            ...(token ? { Authorization: `Bearer ${token}` } : {})
+          },
+          onUploadProgress: (progressEvent) => {
+            const percent = Math.round(
+              (progressEvent.loaded * 100) / progressEvent.total
+            );
+            setUploadProgress(percent);
+          },
+        }
+      );
+
       const response = await axios.post(
         `${API_URL}/api/upload`,
 

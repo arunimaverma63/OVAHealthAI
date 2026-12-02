@@ -183,6 +183,27 @@ export default function ScanHistory() {
   }
 };
 
+  const handleEmailReport = async (scan) => {
+    try {
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+      const numericId = scan.id.replace('PCOS-', '');
+      const token = localStorage.getItem('token');
+      const username = localStorage.getItem('username') || '';
+
+      await axios.post(
+        `${API_URL}/api/scans/${numericId}/email-report${username ? `?username=${username}` : ''}`,
+        {},
+        {
+          headers: token ? { Authorization: `Bearer ${token}` } : {}
+        }
+      );
+
+      alert('Ultrasound PDF report sent to your registered email!');
+    } catch (err) {
+      console.error('Failed to email report:', err);
+      alert(err.response?.data?.error || 'Failed to email report. Ensure your account has a valid email.');
+    }
+  };
 
   return (
     <div className="bg-background text-on-surface font-body-md mesh-gradient min-h-screen flex flex-col">
@@ -350,6 +371,17 @@ export default function ScanHistory() {
                       </div>
 
                       <div className="flex items-center gap-3">
+
+                        <button
+                          onClick={() => handleEmailReport(scan)}
+                          disabled={isProcessing || isFailed}
+                          className={`flex-1 md:flex-none bg-secondary-container text-on-secondary-container px-5 py-2.5 rounded-xl font-label-md text-label-md transition-all flex items-center justify-center gap-2 ${
+                            (isProcessing || isFailed) ? "pointer-events-none opacity-50" : ""
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-[18px]">mail</span>
+                          Email PDF
+                        </button>
                         <button 
                           onClick={() => toggleExpand(scan.id)}
                           className="flex-1 md:flex-none border border-outline-variant hover:bg-surface-variant/30 text-on-surface-variant px-5 py-2.5 rounded-xl font-label-md text-label-md transition-all flex items-center justify-center gap-2"
