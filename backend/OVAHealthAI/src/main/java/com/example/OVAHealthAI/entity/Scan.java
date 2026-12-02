@@ -17,14 +17,20 @@ public class Scan {
     private String prediction;
     private Double confidence;
 
-    @Column(length=5000)
+    @Column(length = 5000)
     private String report;
 
     private LocalDateTime timestamp;
+
+    @ManyToOne
+    @JoinColumn(name = "user_iden")
+    private User user;
+
+    private Boolean emailSent = false;
+    private LocalDateTime emailSentAt;
 
     @PrePersist
     protected void onCreate() {
         this.timestamp = LocalDateTime.now();
     }
 }
-
